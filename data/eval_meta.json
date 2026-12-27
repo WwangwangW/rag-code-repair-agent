@@ -1,0 +1,244 @@
+{
+  "B01_is_palindrome": {
+    "task_id": "B01",
+    "name": "is_palindrome",
+    "func": "is_palindrome",
+    "level": "normal",
+    "source": "自建",
+    "rag_tags": [
+      "string",
+      "normalization"
+    ],
+    "kind": "custom"
+  },
+  "B02_count_words": {
+    "task_id": "B02",
+    "name": "count_words",
+    "func": "count_words",
+    "level": "normal",
+    "source": "自建",
+    "rag_tags": [
+      "string",
+      "split"
+    ],
+    "kind": "custom"
+  },
+  "B03_dedup_keep_order": {
+    "task_id": "B03",
+    "name": "dedup_keep_order",
+    "func": "dedup_keep_order",
+    "level": "normal",
+    "source": "自建",
+    "rag_tags": [
+      "list",
+      "set"
+    ],
+    "kind": "custom"
+  },
+  "B04_merge_intervals": {
+    "task_id": "B04",
+    "name": "merge_intervals",
+    "func": "merge_intervals",
+    "level": "normal",
+    "source": "自建",
+    "rag_tags": [
+      "interval",
+      "boundary"
+    ],
+    "kind": "custom"
+  },
+  "B05_clamp": {
+    "task_id": "B05",
+    "name": "clamp",
+    "func": "clamp",
+    "level": "normal",
+    "source": "自建",
+    "rag_tags": [
+      "boundary",
+      "clamp"
+    ],
+    "kind": "custom"
+  },
+  "B06_safe_divide": {
+    "task_id": "B06",
+    "name": "safe_divide",
+    "func": "safe_divide",
+    "level": "boundary",
+    "source": "自建",
+    "rag_tags": [
+      "zero",
+      "boundary"
+    ],
+    "kind": "custom"
+  },
+  "B07_running_max": {
+    "task_id": "B07",
+    "name": "running_max",
+    "func": "running_max",
+    "level": "adversarial",
+    "source": "自建",
+    "rag_tags": [
+      "list",
+      "init_value",
+      "honesty"
+    ],
+    "kind": "custom"
+  },
+  "B08_fib": {
+    "task_id": "B08",
+    "name": "fib",
+    "func": "fib",
+    "level": "adversarial",
+    "source": "自建",
+    "rag_tags": [
+      "recursion",
+      "base_case",
+      "honesty"
+    ],
+    "kind": "custom"
+  },
+  "Q01_gcd": {
+    "task_id": "Q01",
+    "name": "gcd",
+    "func": "gcd",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "recursion",
+      "modulo"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q02_bitcount": {
+    "task_id": "Q02",
+    "name": "bitcount",
+    "func": "bitcount",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "bit",
+      "loop"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q03_bucketsort": {
+    "task_id": "Q03",
+    "name": "bucketsort",
+    "func": "bucketsort",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "list",
+      "counting"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q04_max_sublist_sum": {
+    "task_id": "Q04",
+    "name": "max_sublist_sum",
+    "func": "max_sublist_sum",
+    "level": "boundary",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "dp",
+      "boundary"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q05_flatten": {
+    "task_id": "Q05",
+    "name": "flatten",
+    "func": "flatten",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "recursion",
+      "generator"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q06_get_factors": {
+    "task_id": "Q06",
+    "name": "get_factors",
+    "func": "get_factors",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "recursion",
+      "math"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q07_kth": {
+    "task_id": "Q07",
+    "name": "kth",
+    "func": "kth",
+    "level": "boundary",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "partition",
+      "recursion"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q08_levenshtein": {
+    "task_id": "Q08",
+    "name": "levenshtein",
+    "func": "levenshtein",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "dp",
+      "string"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q09_lis": {
+    "task_id": "Q09",
+    "name": "lis",
+    "func": "lis",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "dp",
+      "array"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q10_pascal": {
+    "task_id": "Q10",
+    "name": "pascal",
+    "func": "pascal",
+    "level": "boundary",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "loop",
+      "boundary"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q11_quicksort": {
+    "task_id": "Q11",
+    "name": "quicksort",
+    "func": "quicksort",
+    "level": "normal",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "sort",
+      "recursion"
+    ],
+    "kind": "quixbugs"
+  },
+  "Q12_sieve": {
+    "task_id": "Q12",
+    "name": "sieve",
+    "func": "sieve",
+    "level": "boundary",
+    "source": "QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",
+    "rag_tags": [
+      "loop",
+      "logic"
+    ],
+    "kind": "quixbugs"
+  }
+}

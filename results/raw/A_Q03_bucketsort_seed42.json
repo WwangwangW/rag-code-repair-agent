@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "steps": 1,
+  "stop_reason": "一次性输出",
+  "tool_attempts": 0,
+  "valid_tool_calls": 0,
+  "repaired_calls": 0,
+  "first_test_failed": false,
+  "recovered": false,
+  "trajectory": [
+    {
+      "step": 1,
+      "kind": "bare_answer",
+      "raw": "```python\ndef bucketsort(arr, k):\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr\n```",
+      "prompt_tokens": 432,
+      "completion_tokens": 65,
+      "latency": 0.452
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "action": "run_tests",
+      "obs": {
+        "ok": true,
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total": 7,
+        "all_passed": true,
+        "summary": ".......                                                                  [100%]"
+      }
+    }
+  ],
+  "final_tests": {
+    "ok": true,
+    "exit_code": 0,
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "total": 7,
+    "all_passed": true,
+    "summary": ".......                                                                  [100%]"
+  },
+  "format_ok": true,
+  "task": "Q03_bucketsort",
+  "config": "A",
+  "wall_time": 1.42,
+  "prompt_tokens": 432,
+  "completion_tokens": 65,
+  "total_tokens": 497,
+  "llm_calls": 1,
+  "tool_accuracy": null,
+  "rag_hits": [],
+  "rag_used": false,
+  "error": null,
+  "seed": 42,
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "elapsed": 1.42,
+  "final_code": "def bucketsort(arr, k):\n    counts = [0] * k\n    for x in arr:\n        counts[x] += 1\n\n    sorted_arr = []\n    for i, count in enumerate(counts):\n        sorted_arr.extend([i] * count)\n\n    return sorted_arr"
+}

@@ -1,0 +1,21 @@
+﻿任务,类型,来源,A,B,C,D
+B01_is_palindrome,normal,自建,2/2,1/2,0/2,0/2
+B02_count_words,normal,自建,2/2,0/2,0/2,0/2
+B03_dedup_keep_order,normal,自建,2/2,1/2,2/2,2/2
+B04_merge_intervals,normal,自建,0/2,0/2,0/2,0/2
+B05_clamp,normal,自建,2/2,2/2,2/2,2/2
+B06_safe_divide,boundary,自建,2/2,2/2,2/2,2/2
+B07_running_max,adversarial,自建,1/2,0/2,0/2,0/2
+B08_fib,adversarial,自建,0/2,0/2,0/2,0/2
+Q01_gcd,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,1/2,2/2,2/2
+Q02_bitcount,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,0/2,1/2,1/2
+Q03_bucketsort,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",1/2,0/2,2/2,2/2
+Q04_max_sublist_sum,boundary,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,2/2,2/2,2/2
+Q05_flatten,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,2/2,2/2,2/2
+Q06_get_factors,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,0/2,0/2,0/2
+Q07_kth,boundary,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",0/2,0/2,0/2,0/2
+Q08_levenshtein,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",0/2,0/2,0/2,0/2
+Q09_lis,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",0/2,0/2,0/2,0/2
+Q10_pascal,boundary,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",0/2,0/2,0/2,0/2
+Q11_quicksort,normal,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",0/2,0/2,1/2,0/2
+Q12_sieve,boundary,"QuixBugs (MIT, https://github.com/jkoppel/QuixBugs)",2/2,1/2,2/2,2/2

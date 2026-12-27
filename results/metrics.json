@@ -1,0 +1,81 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "n_tasks": 20,
+  "n_runs": 160,
+  "generated_at": "2026-12-24T17:10:19",
+  "configs": [
+    {
+      "code": "A",
+      "name": "A 裸模型",
+      "n_runs": 40,
+      "success_rate": 0.6,
+      "tool_accuracy": null,
+      "recovery_rate": 0.0,
+      "rag_hit_rate": null,
+      "compliance_rate": 1.0,
+      "avg_steps": 1.0,
+      "avg_tokens": 564.1,
+      "avg_wall_time": 1.84,
+      "by_level": {
+        "normal": 0.6538,
+        "boundary": 0.6,
+        "adversarial": 0.25
+      }
+    },
+    {
+      "code": "B",
+      "name": "B 完整无RAG",
+      "n_runs": 40,
+      "success_rate": 0.3,
+      "tool_accuracy": 1.0,
+      "recovery_rate": 0.0667,
+      "rag_hit_rate": null,
+      "compliance_rate": 1.0,
+      "avg_steps": 7.47,
+      "avg_tokens": 12599.6,
+      "avg_wall_time": 10.66,
+      "by_level": {
+        "normal": 0.2692,
+        "boundary": 0.5,
+        "adversarial": 0.0
+      }
+    },
+    {
+      "code": "C",
+      "name": "C 完整系统(+RAG)",
+      "n_runs": 40,
+      "success_rate": 0.45,
+      "tool_accuracy": 0.9583,
+      "recovery_rate": 0.0435,
+      "rag_hit_rate": 1.0,
+      "compliance_rate": 1.0,
+      "avg_steps": 6.47,
+      "avg_tokens": 12899.4,
+      "avg_wall_time": 8.39,
+      "by_level": {
+        "normal": 0.4615,
+        "boundary": 0.6,
+        "adversarial": 0.0
+      }
+    },
+    {
+      "code": "D",
+      "name": "D 有RAG无反思",
+      "n_runs": 40,
+      "success_rate": 0.425,
+      "tool_accuracy": 0.9665,
+      "recovery_rate": 0.0,
+      "rag_hit_rate": 1.0,
+      "compliance_rate": 0.5,
+      "avg_steps": 6.72,
+      "avg_tokens": 14161.4,
+      "avg_wall_time": 9.62,
+      "by_level": {
+        "normal": 0.4231,
+        "boundary": 0.6,
+        "adversarial": 0.0
+      }
+    }
+  ]
+}

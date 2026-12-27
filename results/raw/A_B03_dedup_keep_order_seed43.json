@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "steps": 1,
+  "stop_reason": "一次性输出",
+  "tool_attempts": 0,
+  "valid_tool_calls": 0,
+  "repaired_calls": 0,
+  "first_test_failed": false,
+  "recovered": false,
+  "trajectory": [
+    {
+      "step": 1,
+      "kind": "bare_answer",
+      "raw": "```python\ndef dedup_keep_order(items):\n    \"\"\"去除列表中的重复元素，保留每个元素首次出现的顺序，返回新列表。\n\n    输入为空列表时返回空列表。\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result\n```",
+      "prompt_tokens": 316,
+      "completion_tokens": 79,
+      "latency": 0.486
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "action": "run_tests",
+      "obs": {
+        "ok": true,
+        "exit_code": 0,
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "total": 4,
+        "all_passed": true,
+        "summary": "....                                                                     [100%]"
+      }
+    }
+  ],
+  "final_tests": {
+    "ok": true,
+    "exit_code": 0,
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "total": 4,
+    "all_passed": true,
+    "summary": "....                                                                     [100%]"
+  },
+  "format_ok": true,
+  "task": "B03_dedup_keep_order",
+  "config": "A",
+  "wall_time": 1.4,
+  "prompt_tokens": 316,
+  "completion_tokens": 79,
+  "total_tokens": 395,
+  "llm_calls": 1,
+  "tool_accuracy": null,
+  "rag_hits": [],
+  "rag_used": false,
+  "error": null,
+  "seed": 43,
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "elapsed": 1.4,
+  "final_code": "def dedup_keep_order(items):\n    \"\"\"去除列表中的重复元素，保留每个元素首次出现的顺序，返回新列表。\n\n    输入为空列表时返回空列表。\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result"
+}

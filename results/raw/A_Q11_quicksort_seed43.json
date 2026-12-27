@@ -1,0 +1,62 @@
+{
+  "success": false,
+  "steps": 1,
+  "stop_reason": "一次性输出",
+  "tool_attempts": 0,
+  "valid_tool_calls": 0,
+  "repaired_calls": 0,
+  "first_test_failed": true,
+  "recovered": false,
+  "trajectory": [
+    {
+      "step": 1,
+      "kind": "bare_answer",
+      "raw": "```python\ndef quicksort(arr):\n    if not arr:\n        return []\n\n    pivot = arr[0]\n    lesser = quicksort([x for x in arr[1:] if x < pivot])\n    greater = quicksort([x for x in arr[1:] if x > pivot])\n    return lesser + [pivot] + greater\n\n\"\"\"\nQuickSort\n\n\nInput:\n    arr: A list of ints\n\nOutput:\n    The elements of arr in sorted order\n\"\"\"\n\n```",
+      "prompt_tokens": 362,
+      "completion_tokens": 99,
+      "latency": 0.585
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "action": "run_tests",
+      "obs": {
+        "ok": true,
+        "exit_code": 1,
+        "passed": 12,
+        "failed": 1,
+        "errors": 0,
+        "total": 13,
+        "all_passed": false,
+        "summary": ".F...........                                                            [100%]\n================================== FAILURES ===================================\n=========================== short test summary info ===========================\nFAILED test_solution.py::<用例名已屏蔽> - AssertionError"
+      }
+    }
+  ],
+  "final_tests": {
+    "ok": true,
+    "exit_code": 1,
+    "passed": 12,
+    "failed": 1,
+    "errors": 0,
+    "total": 13,
+    "all_passed": false,
+    "summary": ".F...........                                                            [100%]\n================================== FAILURES ===================================\n=========================== short test summary info ===========================\nFAILED test_solution.py::<用例名已屏蔽> - AssertionError"
+  },
+  "format_ok": true,
+  "task": "Q11_quicksort",
+  "config": "A",
+  "wall_time": 1.52,
+  "prompt_tokens": 362,
+  "completion_tokens": 99,
+  "total_tokens": 461,
+  "llm_calls": 1,
+  "tool_accuracy": null,
+  "rag_hits": [],
+  "rag_used": false,
+  "error": null,
+  "seed": 43,
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "elapsed": 1.52,
+  "final_code": "def quicksort(arr):\n    if not arr:\n        return []\n\n    pivot = arr[0]\n    lesser = quicksort([x for x in arr[1:] if x < pivot])\n    greater = quicksort([x for x in arr[1:] if x > pivot])\n    return lesser + [pivot] + greater\n\n\"\"\"\nQuickSort\n\n\nInput:\n    arr: A list of ints\n\nOutput:\n    The elements of arr in sorted order\n\"\"\""
+}

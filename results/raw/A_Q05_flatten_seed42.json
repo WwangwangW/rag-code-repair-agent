@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "steps": 1,
+  "stop_reason": "一次性输出",
+  "tool_attempts": 0,
+  "valid_tool_calls": 0,
+  "repaired_calls": 0,
+  "first_test_failed": false,
+  "recovered": false,
+  "trajectory": [
+    {
+      "step": 1,
+      "kind": "bare_answer",
+      "raw": "```python\ndef flatten(arr):\n    for x in arr:\n        if isinstance(x, list):\n            for y in flatten(x):\n                yield y\n        else:\n            yield x\n\n\n\n\"\"\"\nFlatten\n\nFlattens a nested list data structure into a single list.\n\n\nInput:\n    arr: A list\n\nPrecondition:\n    The input has no list containment cycles\n\nOutput:\n    A generator for the input's non-list objects\n\nExample:\n    >>> list(flatten([[1, [], [2, 3]], [[4]], 5]))\n    [1, 2, 3, 4, 5]\n\"\"\"\n\n```",
+      "prompt_tokens": 456,
+      "completion_tokens": 130,
+      "latency": 0.787
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "action": "run_tests",
+      "obs": {
+        "ok": true,
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total": 7,
+        "all_passed": true,
+        "summary": ".......                                                                  [100%]"
+      }
+    }
+  ],
+  "final_tests": {
+    "ok": true,
+    "exit_code": 0,
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "total": 7,
+    "all_passed": true,
+    "summary": ".......                                                                  [100%]"
+  },
+  "format_ok": true,
+  "task": "Q05_flatten",
+  "config": "A",
+  "wall_time": 1.78,
+  "prompt_tokens": 456,
+  "completion_tokens": 130,
+  "total_tokens": 586,
+  "llm_calls": 1,
+  "tool_accuracy": null,
+  "rag_hits": [],
+  "rag_used": false,
+  "error": null,
+  "seed": 42,
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "elapsed": 1.78,
+  "final_code": "def flatten(arr):\n    for x in arr:\n        if isinstance(x, list):\n            for y in flatten(x):\n                yield y\n        else:\n            yield x\n\n\n\n\"\"\"\nFlatten\n\nFlattens a nested list data structure into a single list.\n\n\nInput:\n    arr: A list\n\nPrecondition:\n    The input has no list containment cycles\n\nOutput:\n    A generator for the input's non-list objects\n\nExample:\n    >>> list(flatten([[1, [], [2, 3]], [[4]], 5]))\n    [1, 2, 3, 4, 5]\n\"\"\""
+}

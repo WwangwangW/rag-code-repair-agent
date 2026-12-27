@@ -1,0 +1,40 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "seeds": [
+    42,
+    43
+  ],
+  "configs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "tasks": [
+    "B01_is_palindrome",
+    "B02_count_words",
+    "B03_dedup_keep_order",
+    "B04_merge_intervals",
+    "B05_clamp",
+    "B06_safe_divide",
+    "B07_running_max",
+    "B08_fib",
+    "Q01_gcd",
+    "Q02_bitcount",
+    "Q03_bucketsort",
+    "Q04_max_sublist_sum",
+    "Q05_flatten",
+    "Q06_get_factors",
+    "Q07_kth",
+    "Q08_levenshtein",
+    "Q09_lis",
+    "Q10_pascal",
+    "Q11_quicksort",
+    "Q12_sieve"
+  ],
+  "python": "3.14.6",
+  "started_at": "2026-12-24T16:53:02",
+  "finished_at": "2026-12-24T17:10:12",
+  "wall_time_sec": 1029.9
+}

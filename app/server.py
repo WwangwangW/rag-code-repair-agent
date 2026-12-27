@@ -179,6 +179,7 @@ class Handler(BaseHTTPRequestHandler):
                 "traj": (agent.traj if agent else []),
                 "rag_hits": (agent.rag_hits if agent else []),
                 "pending_confirm": ({"path": pc["path"], "content": pc["content"]} if pc else None),
+                "carried": sess.get("carried"),
                 "result": sess.get("result"), "error": sess.get("error"),
             })
             return
@@ -213,7 +214,13 @@ class Handler(BaseHTTPRequestHandler):
             use_rag = bool(body.get("use_rag", True))
             confirm_mode = bool(body.get("confirm_mode", True))
             user_msg = (body.get("user_msg") or "").strip()
-            SESSIONS[sid] = {"state": "running", "history": [], "last_code": "", "result": None,
+            # 多轮交互：把上一轮会话的历史与修复后代码带入本轮
+            prev = SESSIONS.get(body.get("prev_sid") or "")
+            hist = list(prev.get("history", [])) if prev else []
+            last_code = prev.get("last_code", "") if prev else ""
+            SESSIONS[sid] = {"state": "running", "history": hist, "last_code": last_code,
+                             "carried": {"history": len(hist), "code": bool(last_code)},
+                             "result": None,
                              "error": None, "agent": None, "pending_confirm": None}
             t = threading.Thread(target=run_session, args=(sid, task_id, use_rag, confirm_mode, user_msg),
                                  daemon=True)

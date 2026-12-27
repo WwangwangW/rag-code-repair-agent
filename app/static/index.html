@@ -105,6 +105,7 @@
       <div>
         <div class="card">
           <h2>执行轨迹与结果 <span id="resBadge"></span></h2>
+          <div id="multiBox"></div>
           <div id="ragBox"></div>
           <div id="trajBox"><div class="muted">尚未运行。选择任务后点击“开始修复”。</div></div>
           <div id="resultBox"></div>
@@ -209,6 +210,7 @@ function resetRun() {
   currentSid = null;
   if (timer) { clearInterval(timer); timer = null; }
   $('#trajBox').innerHTML = '<div class="muted">尚未运行。选择任务后点击“开始修复”。</div>';
+  $('#multiBox').innerHTML = '';
   $('#ragBox').innerHTML = '';
   $('#resultBox').innerHTML = '';
   $('#resBadge').innerHTML = '';
@@ -272,11 +274,12 @@ function renderResult(r) {
 async function startRun(userMsg) {
   const taskId = $('#taskSel').value;
   const use_rag = $('#optRag').checked, confirm_mode = $('#optConfirm').checked;
+  const prevSid = userMsg ? currentSid : null;   // 多轮：把上一轮会话交给服务端
   $('#btnRun').disabled = true; $('#btnFollow').disabled = true;
   $('#runState').textContent = '运行中…';
   const r = await api('/api/run', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({task_id: taskId, use_rag, confirm_mode, user_msg: userMsg || ''})
+    body: JSON.stringify({task_id: taskId, use_rag, confirm_mode, user_msg: userMsg || '', prev_sid: prevSid})
   });
   currentSid = r.sid;
   $('#trajBox').innerHTML = '<div class="muted">智能体启动，等待第一轮决策…</div>';
@@ -298,6 +301,13 @@ async function poll() {
   }
   if (s.traj && s.traj.length) renderTraj(s.traj);
   if (s.rag_hits && s.rag_hits.length) renderHits(s.rag_hits);
+  const c = s.carried;
+  if (c && (c.history || c.code)) {
+    $('#multiBox').innerHTML = '<div class="muted" style="margin-bottom:8px;font-size:13px">多轮上下文：已携带上一轮历史 ' +
+      c.history + ' 条' + (c.code ? '，并附上一轮修复后的代码' : '') + '</div>';
+  } else {
+    $('#multiBox').innerHTML = '';
+  }
   if (s.pending_confirm) {
     $('#confirmCode').textContent = s.pending_confirm.content || '';
     $('#confirmMask').style.display = 'flex';

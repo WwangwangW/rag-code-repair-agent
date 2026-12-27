@@ -1,0 +1,4 @@
+# Web 服务端只使用 Python 标准库（http.server），无需额外安装 Web 框架
+pytest>=8.0
+matplotlib>=3.7
+numpy>=1.24

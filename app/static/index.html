@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 增强型代码修复智能体工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f3f5f9; color: #1f2937; }
+  header { background: #1e293b; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .meta { font-size: 12px; color: #cbd5e1; margin-left: auto; }
+  nav { display: flex; gap: 6px; padding: 12px 24px 0; background: #1e293b; }
+  nav button { background: transparent; color: #cbd5e1; border: none; padding: 9px 18px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 14px; }
+  nav button.active { background: #f3f5f9; color: #1e293b; font-weight: 600; }
+  main { padding: 18px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; color: #0f172a; }
+  label { font-size: 13px; color: #475569; }
+  select, textarea, input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; }
+  textarea { resize: vertical; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; line-height: 1.5; font-family: Consolas, "Courier New", monospace; max-height: 340px; }
+  button.primary { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-size: 14px; cursor: pointer; }
+  button.primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  button.ghost { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .check { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #334155; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .b-normal { background: #dcfce7; color: #166534; }
+  .b-boundary { background: #fef3c7; color: #92400e; }
+  .b-adversarial { background: #fee2e2; color: #991b1b; }
+  .b-ok { background: #dcfce7; color: #166534; }
+  .b-fail { background: #fee2e2; color: #991b1b; }
+  .b-run { background: #dbeafe; color: #1e40af; }
+  .step { border-left: 3px solid #cbd5e1; padding: 8px 12px; margin: 8px 0; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: 13px; }
+  .step .k { font-weight: 600; color: #334155; font-size: 12px; margin-bottom: 4px; }
+  .step.decision { border-left-color: #2563eb; }
+  .step.reflection { border-left-color: #d97706; }
+  .step.observation { border-left-color: #16a34a; }
+  .step.final { border-left-color: #7c3aed; }
+  .step pre { background: transparent; color: #1f2937; padding: 0; margin: 4px 0 0; max-height: 180px; font-size: 12px; }
+  .hit { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; font-size: 13px; }
+  .hit .t { font-weight: 600; color: #1d4ed8; }
+  .hit .s { font-size: 12px; color: #64748b; }
+  .hit .x { margin-top: 6px; color: #334155; line-height: 1.55; white-space: pre-wrap; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 99; }
+  .modal { background: #fff; border-radius: 12px; padding: 20px; width: min(860px, 92vw); max-height: 88vh; overflow: auto; }
+  .modal h3 { margin: 0 0 6px; font-size: 16px; }
+  .modal p { font-size: 13px; color: #475569; margin: 4px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: center; }
+  th { background: #f1f5f9; }
+  .figs img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; margin: 10px 0; }
+  .hint { font-size: 12px; color: #64748b; margin-top: 6px; }
+  .muted { color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RAG 增强型代码修复智能体工作台</h1>
+  <div class="meta" id="metaLine">加载中…</div>
+</header>
+<nav>
+  <button class="active" data-tab="repair">① 代码修复</button>
+  <button data-tab="rag">② 知识库检索</button>
+  <button data-tab="eval">③ 评测结果</button>
+</nav>
+<main>
+  <!-- ① 代码修复 -->
+  <section class="tab active" id="tab-repair">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>任务与源码</h2>
+          <div class="row">
+            <select id="taskSel" style="flex:1"></select>
+            <span id="taskBadge"></span>
+          </div>
+          <div class="hint" id="taskInfo"></div>
+          <div style="margin-top:10px">
+            <label>buggy.py（带缺陷源码）</label>
+            <pre id="buggyCode">请选择任务…</pre>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <label class="check"><input type="checkbox" id="optRag" checked> 启用 RAG 知识库</label>
+            <label class="check"><input type="checkbox" id="optConfirm" checked> 写入前人工确认</label>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="btnRun">开始修复</button>
+            <span class="muted" id="runState"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>多轮交互</h2>
+          <textarea id="followUp" rows="2" placeholder="可选：追加要求，例如“改用迭代写法”“解释一下刚才为什么失败”，然后点“追加并重新运行”"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="ghost" id="btnFollow">追加并重新运行</button>
+            <span class="hint">同一会话保留历史轮次，智能体会参考上一轮代码</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>执行轨迹与结果 <span id="resBadge"></span></h2>
+          <div id="ragBox"></div>
+          <div id="trajBox"><div class="muted">尚未运行。选择任务后点击“开始修复”。</div></div>
+          <div id="resultBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 知识库检索 -->
+  <section class="tab" id="tab-rag">
+    <div class="card">
+      <h2>RAG 知识库检索（BM25，纯本地离线）</h2>
+      <div class="row">
+        <input type="text" id="ragQuery" style="flex:1" placeholder="输入报错现象或函数描述，例如：递归 不收敛 / 空列表 边界 / 统计单词 空格">
+        <button class="primary" id="btnRag">检索</button>
+      </div>
+      <div class="hint">知识库来自 data/knowledge/bug_patterns.md，共 25 条常见缺陷模式；检索结果会标注来源条目与得分。</div>
+    </div>
+    <div class="card"><div id="ragResults" class="muted">输入查询后查看检索结果。</div></div>
+  </section>
+
+  <!-- ③ 评测结果 -->
+  <section class="tab" id="tab-eval">
+    <div class="card">
+      <h2>消融实验结果</h2>
+      <div id="evalTable" class="muted">尚未生成评测结果（运行 python eval/run_eval.py 后刷新）。</div>
+    </div>
+    <div class="card figs" id="evalFigs"></div>
+  </section>
+</main>
+
+<div class="modal-mask" id="confirmMask">
+  <div class="modal">
+    <h3>人工确认：智能体请求写入 buggy.py</h3>
+    <p>这是高风险写操作。请检查下面的完整代码，确认后才会真正写入工作区。</p>
+    <pre id="confirmCode"></pre>
+    <div class="row" style="margin-top:12px; justify-content:flex-end">
+      <button class="ghost" id="btnDeny">拒绝写入</button>
+      <button class="primary" id="btnAllow">允许写入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let tasks = [], currentTask = null, currentSid = null, timer = null;
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  $('#tab-' + b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'eval') loadEval();
+});
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+async function init() {
+  const meta = await api('/api/meta');
+  tasks = meta.tasks;
+  $('#metaLine').textContent = '模型：' + meta.model + ' ｜ 评测任务：' + tasks.length + ' 条 ｜ 课程技术：智能体与工具调用 + RAG + 提示工程';
+  const sel = $('#taskSel');
+  sel.innerHTML = tasks.map(t =>
+    `<option value="${t.id}">${t.task_id} ${t.name}（${levelZh(t.level)}）</option>`).join('');
+  sel.onchange = () => loadTask(sel.value);
+  const params = new URLSearchParams(location.search);
+  let tid = sel.value;
+  if (params.get('task')) {
+    const t = tasks.find(x => x.id === params.get('task') || x.task_id === params.get('task'));
+    if (t) { tid = t.id; sel.value = tid; }
+  }
+  await loadTask(tid);
+  if (params.get('sid')) {
+    currentSid = params.get('sid');
+    timer = setInterval(poll, 700);
+    poll();
+  }
+  if (params.get('q')) {
+    $('#ragQuery').value = params.get('q');
+    $('#btnRag').click();
+  }
+  if (params.get('tab')) {
+    const b = document.querySelector(`nav button[data-tab="${params.get('tab')}"]`);
+    if (b) b.click();
+  }
+}
+
+function levelZh(l) { return l === 'normal' ? '正常' : l === 'boundary' ? '边界' : '对抗'; }
+
+async function loadTask(id) {
+  currentTask = await api('/api/task?id=' + encodeURIComponent(id));
+  $('#taskBadge').innerHTML = `<span class="badge b-${currentTask.level}">${levelZh(currentTask.level)}</span>`;
+  $('#taskInfo').textContent = '来源：' + currentTask.source;
+  $('#buggyCode').textContent = currentTask.buggy;
+  resetRun();
+}
+
+function resetRun() {
+  currentSid = null;
+  if (timer) { clearInterval(timer); timer = null; }
+  $('#trajBox').innerHTML = '<div class="muted">尚未运行。选择任务后点击“开始修复”。</div>';
+  $('#ragBox').innerHTML = '';
+  $('#resultBox').innerHTML = '';
+  $('#resBadge').innerHTML = '';
+  $('#runState').textContent = '';
+  $('#btnRun').disabled = false;
+  $('#btnFollow').disabled = false;
+}
+
+function renderHits(hits) {
+  if (!hits || !hits.length) { $('#ragBox').innerHTML = ''; return; }
+  $('#ragBox').innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:6px">RAG 检索到的参考资料（' + hits.length + ' 条）</div>' +
+    hits.map(h => `<div class="hit"><span class="t">[${h.id}] ${h.title}</span>
+      <span class="s"> ｜ 得分 ${h.score} ｜ 来源 ${h.source}</span>
+      <div class="x">${escapeHtml(h.text.slice(0, 260))}${h.text.length > 260 ? '…' : ''}</div></div>`).join('');
+}
+
+function escapeHtml(s) { return (s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderTraj(traj) {
+  if (!traj || !traj.length) return;
+  $('#trajBox').innerHTML = traj.map((t, i) => {
+    let title = '', body = '';
+    if (t.kind === 'decision') {
+      let act = '';
+      try { const o = JSON.parse((t.raw || '').replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '')); act = (o.action || '') + ' ' + JSON.stringify(o.args || {}).slice(0, 120); } catch (e) {}
+      title = `第 ${t.step} 步 · 决策（${act || '无法解析'}）`;
+      body = (t.raw || '').slice(0, 420);
+    } else if (t.kind === 'reflection') {
+      title = `第 ${t.step} 步 · 反思`;
+      body = t.raw || '';
+    } else if (t.kind === 'observation') {
+      title = `第 ${t.step} 步 · 观察（${t.action || '解析失败'}）`;
+      body = JSON.stringify(t.obs || {}, null, 0).slice(0, 420);
+    } else if (t.kind === 'final') {
+      title = `第 ${t.step} 步 · 最终答复`;
+      body = JSON.stringify(t.args || {});
+    } else {
+      title = `第 ${t.step} 步 · ${t.kind}`;
+      body = (t.raw || '').slice(0, 300);
+    }
+    return `<div class="step ${t.kind}"><div class="k">${escapeHtml(title)}</div><pre>${escapeHtml(body)}</pre></div>`;
+  }).join('');
+}
+
+function renderResult(r) {
+  const ok = r.success;
+  $('#resBadge').innerHTML = `<span class="badge ${ok ? 'b-ok' : 'b-fail'}">${ok ? '修复成功' : '未通过'}</span>`;
+  const t = r.final_tests || {};
+  $('#resultBox').innerHTML = `
+    <div class="card" style="margin-top:10px; background:#f8fafc">
+      <div style="font-size:13px; margin-bottom:8px">
+        结果：<b>${ok ? '测试全部通过' : '仍有失败'}</b> ｜ 步数 ${r.steps} ｜ 耗时 ${r.wall_time}s ｜ Token ${r.total_tokens}
+        ｜ 工具调用 ${r.tool_attempts} 次 ｜ 停止原因：${escapeHtml(r.stop_reason || '')}
+      </div>
+      <div class="muted" style="margin-bottom:6px">测试摘要：通过 ${t.passed || 0} / 失败 ${t.failed || 0} / 错误 ${t.errors || 0}</div>
+      <div style="font-size:13px;font-weight:600;margin:8px 0 4px">修复后的 buggy.py</div>
+      <pre>${escapeHtml(r.fixed_code || '')}</pre>
+    </div>`;
+}
+
+async function startRun(userMsg) {
+  const taskId = $('#taskSel').value;
+  const use_rag = $('#optRag').checked, confirm_mode = $('#optConfirm').checked;
+  $('#btnRun').disabled = true; $('#btnFollow').disabled = true;
+  $('#runState').textContent = '运行中…';
+  const r = await api('/api/run', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({task_id: taskId, use_rag, confirm_mode, user_msg: userMsg || ''})
+  });
+  currentSid = r.sid;
+  $('#trajBox').innerHTML = '<div class="muted">智能体启动，等待第一轮决策…</div>';
+  $('#resultBox').innerHTML = ''; $('#resBadge').innerHTML = '';
+  if (timer) clearInterval(timer);
+  timer = setInterval(poll, 700);
+  poll();
+}
+
+async function poll() {
+  if (!currentSid) return;
+  const s = await api('/api/status?sid=' + currentSid);
+  if (s.state === 'error') {
+    clearInterval(timer); timer = null;
+    $('#runState').textContent = '运行出错';
+    $('#trajBox').innerHTML = `<div class="step observation">运行异常：${escapeHtml(s.error || '')}</div>`;
+    $('#btnRun').disabled = false; $('#btnFollow').disabled = false;
+    return;
+  }
+  if (s.traj && s.traj.length) renderTraj(s.traj);
+  if (s.rag_hits && s.rag_hits.length) renderHits(s.rag_hits);
+  if (s.pending_confirm) {
+    $('#confirmCode').textContent = s.pending_confirm.content || '';
+    $('#confirmMask').style.display = 'flex';
+  } else {
+    $('#confirmMask').style.display = 'none';
+  }
+  if (s.state === 'done') {
+    clearInterval(timer); timer = null;
+    $('#confirmMask').style.display = 'none';
+    renderTraj(s.result.trajectory || s.traj);
+    renderResult(s.result);
+    $('#runState').textContent = '已完成';
+    $('#btnRun').disabled = false; $('#btnFollow').disabled = false;
+  } else {
+    $('#runState').textContent = '运行中（第 ' + (s.traj ? s.traj.length : 0) + ' 条轨迹）…';
+  }
+}
+
+async function decide(decision) {
+  if (!currentSid) return;
+  $('#confirmMask').style.display = 'none';
+  await api('/api/confirm', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({sid: currentSid, decision})
+  });
+}
+$('#btnAllow').onclick = () => decide('allow');
+$('#btnDeny').onclick = () => decide('deny');
+$('#btnRun').onclick = () => { resetRun(); startRun(''); };
+$('#btnFollow').onclick = () => { const msg = $('#followUp').value.trim(); if (!msg) { alert('请先填写追加要求'); return; } startRun(msg); };
+$('#btnRag').onclick = async () => {
+  const q = $('#ragQuery').value.trim();
+  if (!q) return;
+  const r = await api('/api/rag', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q, top_k: 5})});
+  $('#ragResults').innerHTML = (r.hits || []).map(h => `<div class="hit"><span class="t">[${h.id}] ${escapeHtml(h.title)}</span>
+    <span class="s"> ｜ 得分 ${h.score} ｜ 来源 ${h.source} ｜ tags: ${(h.tags || []).join(', ')}</span>
+    <div class="x">${escapeHtml(h.text)}</div></div>`).join('') || '<div class="muted">没有命中任何条目。</div>';
+};
+$('#ragQuery').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnRag').click(); });
+
+async function loadEval() {
+  const r = await api('/api/eval');
+  const m = r.metrics;
+  if (!m || !m.configs) { $('#evalTable').innerHTML = '<div class="muted">尚未生成评测结果（运行 python eval/run_eval.py 后刷新）。</div>'; return; }
+  const rows = m.configs.map(c => `<tr>
+    <td>${c.name}</td><td>${(c.success_rate * 100).toFixed(1)}%</td>
+    <td>${c.tool_accuracy == null ? '—' : (c.tool_accuracy * 100).toFixed(1) + '%'}</td>
+    <td>${c.recovery_rate == null ? '—' : (c.recovery_rate * 100).toFixed(1) + '%'}</td>
+    <td>${c.rag_hit_rate == null ? '—' : (c.rag_hit_rate * 100).toFixed(1) + '%'}</td>
+    <td>${c.avg_steps}</td><td>${c.avg_tokens}</td><td>${c.avg_wall_time}s</td></tr>`).join('');
+  $('#evalTable').innerHTML = `<table>
+    <tr><th>配置</th><th>修复成功率↑</th><th>工具准确率↑</th><th>错误恢复率↑</th><th>RAG命中率↑</th><th>平均步数↓</th><th>平均Token↓</th><th>平均耗时↓</th></tr>
+    ${rows}</table>`;
+  $('#evalFigs').innerHTML = (r.figures || []).map(f => `<div><img src="/figures/${encodeURIComponent(f)}" alt="${f}"><div class="muted">${f}</div></div>`).join('');
+}
+
+init();
+</script>
+</body>
+</html>
